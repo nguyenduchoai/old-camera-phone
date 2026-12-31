@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tải mô hình nhận người từ Google. Không để sẵn trong repo vì Google không ghi giấy phép riêng cho tệp này.
+# Tải mô hình nhận người từ Google. Không để sẵn trong repo cho nhẹ; giấy phép Apache 2.0.
 set -euo pipefail
 cd "$(dirname "$0")"
 dich=person/src/main/assets/person.tflite

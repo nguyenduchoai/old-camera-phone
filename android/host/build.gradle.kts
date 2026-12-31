@@ -18,9 +18,16 @@ android {
         }
     }
     buildFeatures { viewBinding = true; buildConfig = true }
+    // phat-hanh.sh đưa khoá riêng vào qua biến môi trường. Ai tự dựng thì không có khoá đó, app ký bằng khoá thử của máy họ.
+    val key = System.getenv("CAMERA_KHOA")
+    if (key != null) signingConfigs.create("own") {
+        storeFile = file(key)
+        storePassword = System.getenv("CAMERA_MAT_KHAU")
+        keyAlias = "camera"
+        keyPassword = storePassword
+    }
     buildTypes {
-        // Ký tạm bằng khoá thử của máy này để cài thẳng được. Đổi khoá về sau thì phải gỡ app cài lại.
-        release { signingConfig = signingConfigs.getByName("debug") }
+        release { signingConfig = signingConfigs.getByName(if (key != null) "own" else "debug") }
     }
 }
 dependencies {

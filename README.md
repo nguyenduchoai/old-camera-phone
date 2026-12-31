@@ -32,9 +32,13 @@ Hình không đi qua đám mây của hãng camera nào. Hai máy nối với nh
 
 Gói miễn phí của Tailscale chỉ dành cho cá nhân. Dùng cho cửa hàng, công ty thì xem [bảng giá](https://tailscale.com/pricing).
 
+## Tải app
+
+Vào [trang tải](https://github.com/nguyenduchoai/old-camera-phone/releases/latest): cài `camera-host` lên điện thoại cũ, `camera-remote` lên điện thoại để xem. App không có trên Google Play nên Android sẽ hỏi cho phép cài từ nguồn ngoài. Cài xong thì xem [Bắt đầu dùng](#bắt-đầu-dùng).
+
 ## Tự dựng app
 
-Hiện chưa có tệp APK dựng sẵn, bạn cần dựng từ mã nguồn. Kịch bản được thử trên macOS (chip Apple). Cần:
+Không bắt buộc, chỉ cần khi bạn muốn sửa mã. Kịch bản được thử trên macOS (chip Apple). Cần:
 
 - Go 1.27.5 trở lên
 - Android Studio, kèm Android SDK 36 và NDK
@@ -52,7 +56,7 @@ cd android && ./gradlew :host:assembleRelease :remote:assembleRelease
 
 Hai tệp cài nằm ở `android/host/build/outputs/apk/release/` và `android/remote/build/outputs/apk/release/`.
 
-App được ký bằng khoá thử trên máy bạn. Dựng lại ở máy khác thì phải gỡ app cũ mới cài được, và gỡ app là mất hình đã ghi trong app.
+App bạn tự dựng được ký bằng khoá thử trên máy bạn, nên không cài đè được lên bản tải sẵn hay bản dựng ở máy khác. Phải gỡ app cũ trước, và gỡ app là mất hình đã ghi trong app.
 
 Lúc dựng, Gradle tải thư viện NPU của Qualcomm. Dùng thư viện đó nghĩa là bạn chấp nhận giấy phép của Qualcomm, xem mục [Giấy phép](#giấy-phép).
 
@@ -113,7 +117,7 @@ Báo lỗi hay góp ý thì mở issue, nhớ ghi đời máy và bản Android.
 Mã trong repo này theo giấy phép [MIT](LICENSE). Vài thành phần có điều kiện riêng:
 
 - **Thư viện NPU của Qualcomm** (`qnn-runtime`, `qnn-litert-delegate`) không phải mã nguồn mở và không nằm trong repo. Giấy phép nằm trong gói tải về. Theo cách tôi hiểu, giấy phép cấm lập kho khuôn mặt từ hình camera và nhận diện cảm xúc ở nơi làm việc, trường học. Hãy tự đọc trước khi phát hành app.
-- **Mô hình EfficientDet-Lite0** tải từ Google. Tôi chưa tìm thấy trang nào ghi giấy phép riêng cho tệp này.
+- **Mô hình EfficientDet-Lite0** của Google MediaPipe theo [Apache 2.0](https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0). Tệp này được tải lúc dựng, không nằm trong repo.
 - **Ảnh thử** trong `android/person/src/androidTest/assets` lấy từ bộ COCO, theo Creative Commons Attribution. Nguồn từng ảnh nằm trong `nguon-anh.txt`.
 
 Dự án độc lập, không thuộc Tailscale, Google, Samsung hay Qualcomm.

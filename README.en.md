@@ -27,9 +27,13 @@ No camera vendor's cloud is involved. The devices talk to each other over [Tails
 - Viewer: Android 8+ with Camera Remote, or a browser on an iPhone or computer.
 - A Tailscale account. The viewer needs the Tailscale app; the camera phone does not. Tailscale's free plan is for personal use.
 
+## Download
+
+Get both apps from the [latest release](https://github.com/nguyenduchoai/old-camera-phone/releases/latest): `camera-host` for the old phone, `camera-remote` for the phone you watch from. They are not on Google Play, so Android will ask you to allow installing from an outside source.
+
 ## Build
 
-There is no prebuilt APK yet. The scripts have been tested on macOS (Apple silicon) with Go 1.27.5, Android Studio, Android SDK 36 and the NDK.
+You only need this to change the code. The scripts have been tested on macOS (Apple silicon) with Go 1.27.5, Android Studio, Android SDK 36 and the NDK.
 
 ```bash
 git clone https://github.com/nguyenduchoai/old-camera-phone.git
@@ -42,7 +46,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 cd android && ./gradlew :host:assembleRelease :remote:assembleRelease
 ```
 
-The APKs are written to `android/host/build/outputs/apk/release/` and `android/remote/build/outputs/apk/release/`. They are signed with your machine's debug key.
+The APKs are written to `android/host/build/outputs/apk/release/` and `android/remote/build/outputs/apk/release/`. They are signed with your machine's debug key, so they cannot be installed over the downloaded version: uninstall it first, which deletes the recordings kept in the app.
 
 ## First run
 
@@ -69,7 +73,7 @@ The APKs are written to `android/host/build/outputs/apk/release/` and `android/r
 The code in this repository is [MIT](LICENSE). Some parts have their own terms:
 
 - Qualcomm's NPU libraries are proprietary. They are not in this repository; Gradle downloads them, and using them means accepting Qualcomm's license. Read it before you distribute an app.
-- The EfficientDet-Lite0 model is downloaded from Google. I found no license stated for the file itself.
+- The EfficientDet-Lite0 model comes from Google MediaPipe under [Apache 2.0](https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0). It is downloaded at build time and is not in this repository.
 - The test photos come from COCO under Creative Commons Attribution; sources are in `android/person/src/androidTest/assets/nguon-anh.txt`.
 
 This is an independent project, not affiliated with Tailscale, Google, Samsung or Qualcomm.
