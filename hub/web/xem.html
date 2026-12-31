@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Camera của tôi</title>
+<link rel="icon" href="/assets/icon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="module" src="/assets/xem.js"></script>
+</head>
+<body class="view-page">
+<main>
+  <div class="stage" id="stage">
+    <video id="video" autoplay muted playsinline aria-label="Hình trực tiếp"></video>
+    <canvas id="grid" aria-label="Lưới chọn chỗ không cần canh" hidden></canvas>
+    <div class="cover" id="cover" role="status">Đang tải</div>
+    <div class="tools">
+      <button type="button" id="rotate" hidden>Xoay hình</button>
+      <button type="button" id="full" hidden>Toàn màn hình</button>
+    </div>
+  </div>
+
+  <div class="panel main-panel" id="zone" role="group" aria-labelledby="zoneTitle" hidden>
+    <h1 id="zoneTitle">Chọn chỗ không cần canh</h1>
+    <p>Chạm hoặc kéo tay trên hình, ví dụ qua đường cái, tivi, cây hay lay. Chỗ gạch chéo có chuyển động sẽ không báo. Chạm lại để bỏ chọn.</p>
+    <p id="zoneError" class="error" role="status"></p>
+    <div class="row"><button type="button" class="primary" id="zoneSave">Lưu</button><button type="button" id="zoneClear">Bỏ chọn hết</button><button type="button" id="zoneCancel">Huỷ</button></div>
+  </div>
+
+  <div class="panel main-panel" id="current" hidden>
+    <div class="title">
+      <div>
+        <h1 id="name"></h1>
+        <p><span id="state" class="state"></span> <span id="path" class="soft"></span></p>
+        <p id="health" class="soft" hidden></p>
+      </div>
+      <button type="button" class="danger" id="remove" hidden>Gỡ camera</button>
+    </div>
+    <fieldset class="controls" id="controls" hidden aria-label="Điều khiển camera">
+      <div class="row">
+        <button type="button" id="capture"></button>
+        <div class="seg" role="group" aria-label="Ống kính">
+          <button type="button" data-lens="back">Ống kính sau</button>
+          <button type="button" data-lens="front">Trước</button>
+        </div>
+        <button type="button" id="torch">Đèn</button>
+      </div>
+      <div class="zoom" id="zoomRow">
+        <label for="zoom">Phóng to</label>
+        <input type="range" id="zoom" min="1" step="0.1">
+        <output id="zoomOut" for="zoom"></output>
+      </div>
+      <div class="row">
+        <label for="quality">Chất lượng</label>
+        <select id="quality">
+          <option value="low">Thấp, tiết kiệm mạng</option>
+          <option value="medium">Vừa</option>
+          <option value="high">Cao</option>
+        </select>
+      </div>
+    </fieldset>
+    <fieldset class="controls" id="motion" hidden aria-label="Báo chuyển động">
+      <div class="row">
+        <label for="sensitivity">Độ nhạy báo chuyển động</label>
+        <select id="sensitivity">
+          <option value="low">Thấp, chỉ báo vật lớn</option>
+          <option value="medium">Vừa</option>
+          <option value="high">Cao, báo cả vật nhỏ</option>
+        </select>
+      </div>
+      <div class="row">
+        <button type="button" id="zoneEdit">Chọn chỗ không cần canh</button>
+        <p id="zoneNote" class="soft"></p>
+      </div>
+    </fieldset>
+    <p class="row"><a class="button" id="replay" hidden>Xem lại hình đã ghi</a><a class="button" id="screen" href="/man-hinh" hidden>Điều khiển màn hình</a></p>
+    <p id="message" class="message" role="status"></p>
+  </div>
+
+  <div class="panel side">
+    <section aria-labelledby="camerasTitle">
+      <h2 id="camerasTitle">Camera</h2>
+      <ul class="list" id="cameras"></ul>
+      <div class="empty" id="empty" hidden>
+        <p>Chưa có camera nào.</p>
+        <p id="emptyHow">Trên điện thoại cũ, bật Tailscale rồi mở <code id="cameraUrl"></code></p>
+      </div>
+    </section>
+    <section aria-labelledby="eventsTitle">
+      <h2 id="eventsTitle">Sự kiện</h2>
+      <p id="noEvents" class="soft">Chưa có sự kiện nào.</p>
+      <ul class="events" id="events"></ul>
+      <button type="button" id="more" hidden>Xem thêm</button>
+    </section>
+    <section id="guests" aria-labelledby="guestsTitle" hidden>
+      <h2 id="guestsTitle">Người được mời xem</h2>
+      <p id="noGuests" class="soft">Chưa mời ai. Máy dùng cùng tài khoản Tailscale thì xem được ngay, không cần mời.</p>
+      <ul class="list" id="guestList"></ul>
+      <button type="button" id="invite">Mời người khác xem</button>
+      <p id="guestError" class="error" role="status"></p>
+    </section>
+    <p id="useThis" hidden><a href="/camera">Dùng chính máy này làm camera</a></p>
+  </div>
+</main>
+
+<dialog id="photo"><img id="photoImg" alt=""><p id="photoText"></p><form method="dialog" class="row"><a class="button" id="photoReplay">Xem lại lúc này</a><button>Đóng</button></form></dialog>
+<dialog id="invitation" aria-labelledby="inviteTitle">
+  <h2 id="inviteTitle">Mời người khác xem</h2>
+  <ol class="steps">
+    <li>Trong trang quản trị Tailscale, mục Machines, bấm Share ở máy Host và gửi lời mời cho người đó. Mỗi người chỉ làm một lần.</li>
+    <li>Người đó nhận lời mời và bật Tailscale, rồi quét mã này bằng app Camera Remote, hoặc mở đường dẫn bên dưới.</li>
+  </ol>
+  <canvas id="inviteQr" role="img" aria-label="Mã QR mời xem"></canvas>
+  <p><code id="inviteLink"></code></p>
+  <p id="inviteLeft" class="soft"></p>
+  <div class="row"><button type="button" id="inviteCopy">Chép đường dẫn</button><button type="button" id="inviteNew">Tạo mã khác</button><form method="dialog"><button>Đóng</button></form></div>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmText">
+  <p id="confirmText"></p>
+  <form method="dialog" class="row"><button value="no">Giữ lại</button><button value="yes" class="danger" id="confirmYes">Gỡ camera</button></form>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    <TextView android:id="@+id/title" style="@style/Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityHeading="true"/>
+    <TextView android:id="@+id/line" style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+    <LinearLayout android:id="@+id/list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="12dp"/>
+    <TextView android:id="@+id/battery" style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Điện thoại đang tiết kiệm pin cho app này nên lúc máy ngủ có thể không báo."/>
+    <Button android:id="@+id/allow" style="@style/Plain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Cho phép báo cả lúc máy ngủ"/>
+    <Button android:id="@+id/scan" style="@style/Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Quét mã QR trên Host"/>
+    <Button android:id="@+id/type" style="@style/Plain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Nhập địa chỉ"/>
+  </LinearLayout>
+</ScrollView>

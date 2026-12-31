@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Màn hình điện thoại cũ</title>
+<link rel="icon" href="/assets/icon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="module" src="/assets/man-hinh.js"></script>
+</head>
+<body class="screen-page">
+<main>
+  <header>
+    <h1 id="name">Màn hình điện thoại cũ</h1>
+    <a class="button" href="/">Về camera</a>
+  </header>
+  <div class="glass" id="glass">
+    <img id="view" alt="Màn hình điện thoại cũ" draggable="false" hidden>
+    <span id="touch" class="touch" hidden></span>
+    <div class="cover" id="cover" role="status">Đang tải</div>
+    <p id="message" role="status"></p>
+  </div>
+  <div class="pad">
+    <div class="keys">
+      <button type="button" data-key="back">Quay lại</button>
+      <button type="button" data-key="home">Trang chủ</button>
+      <button type="button" data-key="recents">Đa nhiệm</button>
+    </div>
+    <form id="typing" autocomplete="off">
+      <input id="text" type="text" maxlength="500" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chữ cần gõ vào điện thoại cũ" placeholder="Chữ cần gõ vào máy">
+      <button>Gõ</button>
+    </form>
+    <div class="keys">
+      <button type="button" data-key="delete">Xoá lùi</button>
+      <button type="button" data-key="enter">Enter</button>
+      <button type="button" data-key="wake">Bật màn</button>
+      <button type="button" data-key="lock">Khoá máy</button>
+    </div>
+  </div>
+</main>
+</body>
+</html>

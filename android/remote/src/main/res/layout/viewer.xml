@@ -1,0 +1,12 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
+  <WebView android:id="@+id/web" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="invisible"/>
+  <ScrollView android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+      <TextView android:id="@+id/title" style="@style/Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite"/>
+      <TextView android:id="@+id/line" style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+      <Button android:id="@+id/tailscale" style="@style/Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"/>
+      <Button android:id="@+id/retry" style="@style/Plain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Thử lại"/>
+    </LinearLayout>
+  </ScrollView>
+  <FrameLayout android:id="@+id/full" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000" android:visibility="gone"/>
+</FrameLayout>

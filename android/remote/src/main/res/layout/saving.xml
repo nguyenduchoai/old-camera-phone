@@ -1,0 +1,11 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="8dp">
+    <RadioGroup android:id="@+id/choice" android:layout_width="match_parent" android:layout_height="wrap_content">
+      <RadioButton android:id="@+id/off" style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Tắt"/>
+      <RadioButton android:id="@+id/wifi" style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Chỉ khi có Wi-Fi"/>
+      <RadioButton android:id="@+id/anytime" style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Lúc nào cũng lưu, kể cả 4G"/>
+    </RadioGroup>
+    <TextView style="@style/Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Mỗi lần báo chuyển động, app chép khoảng 25 giây hình về đây, nặng chừng 4 MB. Mất máy camera thì vẫn còn hình."/>
+    <TextView style="@style/Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Hình nằm trong album Camera Remote của thư viện ảnh, quá 2 GB thì xoá đoạn cũ nhất. Muốn có thêm một bản trên mạng, bật sao lưu album này trong Google Photos."/>
+  </LinearLayout>
+</ScrollView>

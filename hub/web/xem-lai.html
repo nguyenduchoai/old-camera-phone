@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xem lại</title>
+<link rel="icon" href="/assets/icon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="module" src="/assets/xem-lai.js"></script>
+</head>
+<body class="view-page playback-page">
+<main>
+  <div class="stage" id="stage">
+    <video id="a" muted playsinline aria-label="Hình đã ghi"></video>
+    <video id="b" muted playsinline aria-label="Hình đã ghi" hidden></video>
+    <div class="cover" id="cover" role="status">Đang tải</div>
+    <div class="tools">
+      <button type="button" id="rotate" hidden>Xoay hình</button>
+      <button type="button" id="full" hidden>Toàn màn hình</button>
+    </div>
+  </div>
+
+  <div class="panel main-panel">
+    <div class="title">
+      <h1 id="clock">--:--:--</h1>
+      <a class="button" id="live" href="/">Xem trực tiếp</a>
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="play">Phát</button>
+      <button type="button" id="back">Lùi 10 giây</button>
+      <button type="button" id="ahead">Tới 10 giây</button>
+      <label class="inline">Tốc độ
+        <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+      </label>
+    </div>
+    <div class="timeline">
+      <label for="hour" id="hourLabel">Trong giờ này</label>
+      <canvas id="hourMap" aria-hidden="true"></canvas>
+      <input type="range" id="hour" min="0" max="3599" step="1">
+    </div>
+    <div class="timeline">
+      <label for="day">Cả ngày</label>
+      <canvas id="dayMap" aria-hidden="true"></canvas>
+      <input type="range" id="day" min="0" max="86340" step="60">
+      <p class="scale soft" aria-hidden="true"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></p>
+    </div>
+    <p class="soft legend"><span class="key has"></span> có hình <span class="key ev"></span> có chuyển động</p>
+    <div class="save">
+      <div class="row">
+        <button type="button" id="save">Lưu về máy</button>
+        <label class="inline">Độ dài <select id="length"></select></label>
+      </div>
+      <p class="soft" id="saveLine" role="status"></p>
+    </div>
+  </div>
+
+  <div class="panel side">
+    <div class="pickers">
+      <label for="camera">Camera</label>
+      <select id="camera"></select>
+      <label for="date">Ngày</label>
+      <div class="row nowrap">
+        <button type="button" id="prev" aria-label="Ngày trước">‹</button>
+        <input type="date" id="date">
+        <button type="button" id="next" aria-label="Ngày sau">›</button>
+      </div>
+    </div>
+    <section aria-labelledby="eventsTitle">
+      <h2 id="eventsTitle">Chuyển động trong ngày</h2>
+      <p id="noEvents" class="soft">Không có chuyển động nào.</p>
+      <ul class="events" id="events"></ul>
+      <button type="button" id="more" hidden>Xem thêm</button>
+    </section>
+  </div>
+</main>
+</body>
+</html>

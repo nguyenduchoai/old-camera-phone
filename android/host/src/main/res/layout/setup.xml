@@ -1,0 +1,77 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false">
+  <LinearLayout android:id="@+id/column" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+
+    <Button android:id="@+id/back" style="@style/Plain" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:text="Về màn xem"/>
+    <TextView android:id="@+id/title" style="@style/Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityHeading="true"/>
+    <TextView android:id="@+id/line" style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+    <TextView android:id="@+id/trouble" style="@style/Body" android:textColor="@color/bad" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite"/>
+
+    <ImageView android:id="@+id/code" android:contentDescription="Mã QR để máy xem quét" android:layout_width="240dp" android:layout_height="240dp" android:layout_gravity="center_horizontal" android:layout_marginTop="20dp"/>
+    <TextView android:id="@+id/address" style="@style/Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:textIsSelectable="true"/>
+
+    <Button android:id="@+id/go" style="@style/Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"/>
+
+    <LinearLayout android:id="@+id/view" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="24dp">
+      <TextView style="@style/Body" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Máy đang nhìn thấy"/>
+      <ImageView android:id="@+id/peek" android:layout_width="match_parent" android:layout_height="220dp" android:layout_marginTop="8dp" android:background="#000000" android:scaleType="fitCenter" android:contentDescription="Hình từ máy ảnh"/>
+      <Button android:id="@+id/turn" style="@style/Plain" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Xoay hình"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/wall_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="24dp">
+      <TextView style="@style/Body" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Camera khác trên màn này"/>
+      <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Hiện hình của những máy khác cũng cài Camera Host và dùng chung tài khoản Tailscale. Máy nào vẫn tự ghi hình ở máy đó."/>
+      <LinearLayout android:id="@+id/cameras" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="8dp"/>
+      <TextView style="@style/Soft" android:labelFor="@+id/camera_address" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Địa chỉ ghi dưới mã QR của máy kia"/>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical">
+        <EditText android:id="@+id/camera_address" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:hint="100.x.y.z" android:inputType="textUri" android:maxLength="200" android:imeOptions="actionDone"/>
+        <Button android:id="@+id/camera_add" style="@style/Plain" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Thêm máy"/>
+      </LinearLayout>
+      <TextView android:id="@+id/camera_trouble" style="@style/Body" android:textColor="@color/bad" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:visibility="gone" android:accessibilityLiveRegion="polite"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/screen_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="24dp">
+      <Switch android:id="@+id/screen" style="@style/Body" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Cho điều khiển màn hình"/>
+      <TextView android:id="@+id/screen_line" style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+      <Button android:id="@+id/screen_go" style="@style/Plain" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"/>
+      <TextView android:id="@+id/screen_help" style="@style/Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Android báo cài đặt bị hạn chế? Mở thông tin app, bấm dấu ba chấm ở góc trên, chọn Cho phép cài đặt bị hạn chế, rồi quay lại bấm nút trên."/>
+      <Button android:id="@+id/screen_app" style="@style/Plain" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Mở thông tin app"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/setup" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="24dp">
+      <TextView style="@style/Body" android:labelFor="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tên camera"/>
+      <EditText android:id="@+id/name" style="@style/Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:inputType="textCapSentences" android:maxLength="60" android:imeOptions="actionDone"/>
+      <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Giữ hình tối đa"/>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical">
+        <EditText android:id="@+id/gb" style="@style/Field" android:layout_width="88dp" android:layout_height="wrap_content" android:inputType="number" android:maxLength="6" android:contentDescription="Số GB"/>
+        <TextView style="@style/Body" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="GB hoặc"/>
+        <EditText android:id="@+id/days" style="@style/Field" android:layout_width="72dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:inputType="number" android:maxLength="4" android:contentDescription="Số ngày"/>
+        <TextView style="@style/Body" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="ngày"/>
+      </LinearLayout>
+      <TextView android:id="@+id/space" style="@style/Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/people_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="24dp">
+      <Switch android:id="@+id/people" style="@style/Body" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Chỉ báo khi thấy người"/>
+      <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Rèm bay, mèo chạy, đèn đổi thì không báo và không chép vào album. Máy vẫn ghi hình liên tục, nên xem lại vẫn có đủ. Trời tối hoặc người ở xa có thể bị bỏ sót."/>
+      <TextView android:id="@+id/people_state" style="@style/Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/gallery_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="24dp">
+      <Switch android:id="@+id/gallery" style="@style/Body" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Chép chuyển động vào thư viện ảnh"/>
+      <TextView android:id="@+id/gallery_line" style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+      <TextView android:id="@+id/gallery_trouble" style="@style/Body" android:textColor="@color/bad" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Lần gần nhất chưa chép được, máy có thể đã đầy bộ nhớ. App sẽ tự thử lại." android:accessibilityLiveRegion="polite"/>
+      <Button android:id="@+id/gallery_hours" style="@style/Plain" android:paddingVertical="8dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="start|center_vertical"/>
+      <TextView android:id="@+id/gallery_help" style="@style/Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Để có bản trên mạng: mở Google Photos trên máy này, bật sao lưu cho album Camera Host. Nên dùng tài khoản Google riêng, vì hình ăn chung 15 GB miễn phí với Gmail."/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/power_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="24dp">
+      <Switch android:id="@+id/no_battery" style="@style/Body" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Máy đã tháo pin"/>
+      <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chỉ bật khi máy chạy bằng nguồn gắn thay pin. Máy được phép nóng hơn: 50 °C mới giảm chất lượng, 60 °C mới dừng quay, và thôi báo sắp hết pin hay mất sạc. Máy còn pin mà bật thì pin có thể phồng."/>
+    </LinearLayout>
+
+    <TextView android:id="@+id/battery" style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="Android có thể tự tắt app để tiết kiệm pin. Cho app chạy không giới hạn thì camera không bị ngắt giữa chừng."/>
+    <Button android:id="@+id/allow" style="@style/Plain" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Mở cài đặt pin"/>
+
+    <Button android:id="@+id/stop" style="@style/Danger" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Dừng quay"/>
+  </LinearLayout>
+</ScrollView>

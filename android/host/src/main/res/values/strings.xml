@@ -1,0 +1,5 @@
+<resources>
+    <!-- Android chỉ đọc lời giải thích của dịch vụ Trợ năng từ tệp này. -->
+    <string name="screen_label">Điều khiển màn hình từ xa</string>
+    <string name="screen_about">Cho chủ máy xem và chạm màn hình này từ app Camera Remote, qua Tailscale. Chỉ chạy khi công tắc trong app Camera Host đang bật, và điện thoại luôn hiện thông báo khi có người vào.</string>
+</resources>

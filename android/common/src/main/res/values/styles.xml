@@ -1,0 +1,26 @@
+<resources>
+    <!-- Theme.DeviceDefault.DayNight chỉ có từ Android 10; app chạy từ Android 8 nên bản tối nằm ở values-night. -->
+    <style name="BaseTheme" parent="android:Theme.DeviceDefault.Light"/>
+    <style name="AppTheme" parent="BaseTheme">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/soft</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorPrimary">@color/accent</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+    <style name="Title"><item name="android:textSize">22sp</item><item name="android:textStyle">bold</item><item name="android:textColor">@color/text</item></style>
+    <style name="Body"><item name="android:textSize">16sp</item><item name="android:textColor">@color/text</item><item name="android:lineSpacingMultiplier">1.15</item></style>
+    <style name="Soft" parent="Body"><item name="android:textColor">@color/soft</item><item name="android:textSize">14sp</item></style>
+    <style name="ButtonBase">
+        <item name="android:minHeight">48dp</item><item name="android:textSize">16sp</item><item name="android:textAllCaps">false</item>
+        <item name="android:paddingLeft">16dp</item><item name="android:paddingRight">16dp</item><item name="android:stateListAnimator">@null</item>
+    </style>
+    <style name="Primary" parent="ButtonBase"><item name="android:background">@drawable/button_primary</item><item name="android:textColor">@color/on_accent</item></style>
+    <style name="Plain" parent="ButtonBase"><item name="android:background">@drawable/button_plain</item><item name="android:textColor">@color/text</item></style>
+    <style name="Danger" parent="Plain"><item name="android:textColor">@color/bad</item></style>
+    <style name="Field"><item name="android:background">@drawable/field</item><item name="android:minHeight">48dp</item><item name="android:paddingLeft">14dp</item><item name="android:paddingRight">14dp</item><item name="android:textSize">16sp</item><item name="android:textColor">@color/text</item></style>
+</resources>

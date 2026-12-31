@@ -1,0 +1,10 @@
+<!-- canRetrieveWindowContent chỉ để biết màn hình nào đang được dùng khi cắm DeX; app không đọc nội dung cửa sổ.
+     Không đăng ký loại sự kiện nào nên Android không báo cho app biết người dùng đang làm gì. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/screen_about"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRetrieveInteractiveWindows|flagInputMethodEditor"
+    android:canRetrieveWindowContent="true"
+    android:canPerformGestures="true"
+    android:canTakeScreenshot="true"
+    android:settingsActivity="ai.bizino.camera.host.HostActivity"/>

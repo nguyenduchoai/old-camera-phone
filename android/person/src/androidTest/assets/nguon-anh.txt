@@ -1,0 +1,7 @@
+Ảnh trong bộ COCO val2017, giấy phép Creative Commons Attribution (CC BY). Chỉ dùng để thử, không nằm trong app.
+nguoi-281032.jpg  http://farm9.staticflickr.com/8239/8660821941_f1e58c220c_z.jpg
+nguoi-397133.jpg  http://farm7.staticflickr.com/6116/6255196340_da26cf2c9e_z.jpg
+nguoi-66231.jpg   http://farm9.staticflickr.com/8352/8375313873_80051bc3e2_z.jpg
+khong-232088.jpg  http://farm7.staticflickr.com/6192/6149027966_1904e41f77_z.jpg
+khong-29596.jpg   http://farm2.staticflickr.com/1174/4724268948_f93c2cb404_z.jpg
+khong-446522.jpg  http://farm1.staticflickr.com/169/414738646_adafe60def_z.jpg

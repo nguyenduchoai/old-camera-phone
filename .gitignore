@@ -1,0 +1,16 @@
+# Dữ liệu chạy thật: hình trong nhà và khoá nút Tailscale, không bao giờ được lên git
+/data/
+# go build đặt tệp chạy vào đây; đừng ghi "/tram" vì sẽ bỏ luôn cả thư mục mã nguồn
+/tram/tram
+/tram/tram.exe
+.env
+.DS_Store
+# Khoá ký app
+*.jks
+*.keystore
+# Bản cài và ghi chép riêng khi làm
+/ban-cai/
+/plans/
+/graphify-out/
+# Tải về bằng android/tai-mo-hinh.sh
+/android/person/src/main/assets/person.tflite

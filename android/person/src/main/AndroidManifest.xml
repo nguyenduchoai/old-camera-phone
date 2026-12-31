@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Cửa vào NPU của Snapdragon. Máy khác không có thì chạy bằng CPU. -->
+    <uses-native-library android:name="libcdsprpc.so" android:required="false"/>
+  </application>
+</manifest>
