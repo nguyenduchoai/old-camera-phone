@@ -54,6 +54,7 @@
       <Switch android:id="@+id/people" style="@style/Body" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Chỉ báo khi thấy người"/>
       <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Rèm bay, mèo chạy, đèn đổi thì không báo và không chép vào album. Máy vẫn ghi hình liên tục, nên xem lại vẫn có đủ. Trời tối hoặc người ở xa có thể bị bỏ sót."/>
       <TextView android:id="@+id/people_state" style="@style/Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite"/>
+      <Button android:id="@+id/people_drop" style="@style/Plain" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Thôi nhờ máy đó"/>
     </LinearLayout>
 
     <LinearLayout android:id="@+id/gallery_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="24dp">

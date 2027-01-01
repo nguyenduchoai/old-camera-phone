@@ -13,7 +13,7 @@ Hình không đi qua đám mây của hãng camera nào. Hai máy nối với nh
 - Xem trực tiếp; đổi ống kính trước/sau, bật đèn, phóng to, chỉnh chất lượng từ xa.
 - Ghi liên tục và xem lại theo giờ. Tự xoá hình cũ khi quá 7 ngày hoặc chạm mức dung lượng, cả hai chỉnh được.
 - Báo chuyển động kèm ảnh về máy xem. Khoanh vùng cần canh, chỉnh độ nhạy, đặt giờ báo.
-- Chỉ báo khi thấy người (mặc định tắt). Việc nhận người chạy ngay trên máy camera.
+- Chỉ báo khi thấy người (mặc định tắt). Việc nhận người chạy ngay trên máy camera, hoặc nhờ một máy khoẻ hơn của bạn nhận giúp. Khi nhờ, ảnh nhỏ được gửi thẳng sang máy đó qua Tailscale và không được lưu lại.
 - Tự chép đoạn có chuyển động vào thư viện ảnh, để Google Photos sao lưu nếu bạn muốn.
 - Báo khi mất camera. Máy nóng quá thì tự giảm chất lượng rồi dừng quay.
 - Hiện nhiều camera trên một màn hình.
@@ -76,9 +76,10 @@ Lúc dựng, Gradle tải thư viện NPU của Qualcomm. Dùng thư viện đó
 ## Giới hạn đã biết
 
 - Mới dùng thật trên một máy là Galaxy Z Fold 4. Các máy khác mới thử trên máy ảo.
-- Máy camera khởi động lại thì phải mở app một lần, vì Android không cho app tự bật camera từ nền.
+- Máy camera khởi động lại thì phải mở app và bấm **Bắt đầu quay**, vì Android không cho app tự bật camera từ nền.
 - Mất máy camera là mất hình ghi liên tục. Muốn giữ thì bật chép vào thư viện ảnh hoặc lưu đoạn sang máy xem.
 - Nhận người chưa được thử ban đêm và có thể bỏ sót người ở xa hay bị che. Khi bật mục này, hình ghi liên tục vẫn đầy đủ.
+- Nhờ máy khác nhận người đã đo trên Galaxy Z Fold 4 với một máy tính giả làm máy hỏi, 16 ảnh mỗi giây trong 5 phút. Chưa thử với nhiều điện thoại thật. Không gọi được máy giúp thì máy camera tự nhận.
 - NPU chỉ chạy trên Snapdragon 8 Gen 1 và 8+ Gen 1. Máy khác tự dùng CPU.
 - Ứng dụng chỉ có tiếng Việt.
 

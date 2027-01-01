@@ -34,6 +34,8 @@ type LocalCamera struct {
 type LocalDriver struct {
 	Control  func(action string, value any) error
 	Keyframe func()
+	// Helped nhận tên máy đang nhận người giúp máy này, lúc mở và mỗi khi đổi; rỗng là không có. Phải trả về ngay.
+	Helped func(name string)
 }
 
 func (h *Hub) OpenLocalCamera(name string, rotation int, d LocalDriver) (*LocalCamera, error) {
@@ -87,6 +89,7 @@ func (h *Hub) OpenLocalCamera(name string, rotation int, d LocalDriver) (*LocalC
 		return nil
 	})
 	go h.greetMotion(LocalCameraID, s)
+	h.helping.tell(d.Helped)
 	return c, nil
 }
 

@@ -90,15 +90,20 @@ type Remote struct {
 	cutAlerts context.CancelFunc
 }
 
+// remoteClient gọi sang app Host ở máy khác. Máy kia không được đẩy yêu cầu của máy này sang nơi khác.
+func (h *Hub) remoteClient() http.Client {
+	var c http.Client
+	if h.cfg.Client != nil {
+		c = *h.cfg.Client
+	}
+	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return c
+}
+
 // OpenRemote xem camera nằm trong app Host ở địa chỉ url, và tự nối lại cho tới khi Close.
 func (h *Hub) OpenRemote(url string, out RemoteOut) *Remote {
 	ctx, cancel := context.WithCancel(context.Background())
-	r := &Remote{h: h, url: url, out: out, cancel: cancel}
-	if h.cfg.Client != nil {
-		r.client = *h.cfg.Client
-	}
-	// Máy kia không được đẩy yêu cầu của máy này sang nơi khác.
-	r.client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	r := &Remote{h: h, url: url, out: out, cancel: cancel, client: h.remoteClient()}
 	h.mu.Lock()
 	open := h.remotes != nil
 	if open {

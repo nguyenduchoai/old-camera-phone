@@ -69,12 +69,14 @@ type Config struct {
 	GalleryRetry time.Duration
 	// Client gọi sang trạm khác, để hiện camera của máy khác. App phải đưa vào client đi trong Tailscale.
 	Client *http.Client
+	// HelperTimeout là thời gian chờ máy giúp nhận người. Máy yếu nhìn 4 khung mỗi giây, chờ lâu là lỡ khung sau.
+	HelperTimeout time.Duration
 }
 
 func DefaultConfig() Config {
 	return Config{CameraTag: "tag:camera", DataDir: "data", ControlTimeout: 5 * time.Second,
 		SegmentLength: time.Minute, CleanEvery: time.Minute, Keep: retention.DefaultLimits(), InviteLife: 5 * time.Minute, AlertBeat: 2 * time.Minute, ScreenIdle: 10 * time.Second, PictureGrace: 30 * time.Second,
-		GalleryAfter: 20 * time.Second, GalleryRetry: time.Minute}
+		GalleryAfter: 20 * time.Second, GalleryRetry: time.Minute, HelperTimeout: 400 * time.Millisecond}
 }
 
 type Event struct {
@@ -110,6 +112,7 @@ type Hub struct {
 
 	recordings *recordingStore
 	gallery    *gallery
+	helping    *helping
 	stop       chan struct{}
 	stopOnce   sync.Once
 	background sync.WaitGroup // việc phải xong trước khi trạm tắt: đóng tệp đang ghi
@@ -137,8 +140,8 @@ func New(cfg Config, who Identifier, rtc *webrtc.API) (*Hub, error) {
 	if cfg.SegmentLength <= 0 || cfg.CleanEvery <= 0 || cfg.Keep.MaxBytes <= 0 || cfg.Keep.MaxAge <= 0 {
 		return nil, errors.New("độ dài đoạn ghi, nhịp dọn và mức giữ hình phải lớn hơn 0")
 	}
-	if cfg.InviteLife <= 0 || cfg.AlertBeat <= 0 || cfg.ScreenIdle <= 0 || cfg.PictureGrace <= 0 || cfg.GalleryAfter <= 0 || cfg.GalleryRetry <= 0 {
-		return nil, errors.New("hạn của mã mời, nhịp giữ đường báo, thời gian chờ màn hình, chờ hình và chép vào thư viện ảnh phải lớn hơn 0")
+	if cfg.InviteLife <= 0 || cfg.AlertBeat <= 0 || cfg.ScreenIdle <= 0 || cfg.PictureGrace <= 0 || cfg.GalleryAfter <= 0 || cfg.GalleryRetry <= 0 || cfg.HelperTimeout <= 0 {
+		return nil, errors.New("hạn của mã mời, nhịp giữ đường báo, thời gian chờ màn hình, chờ hình, chép vào thư viện ảnh và chờ máy giúp phải lớn hơn 0")
 	}
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		return nil, err
@@ -160,7 +163,7 @@ func New(cfg Config, who Identifier, rtc *webrtc.API) (*Hub, error) {
 		return nil, err
 	}
 	recordings.clean(time.Now(), cfg.Keep)
-	h := &Hub{cfg: cfg, who: who, rtc: rtc, events: events, guests: guests, recordings: recordings, gallery: openGallery(cfg.DataDir), cameras: cameras, sessions: map[string]*session{}, remotes: map[*Remote]struct{}{}, condition: newCondition(), stop: make(chan struct{})}
+	h := &Hub{cfg: cfg, who: who, rtc: rtc, events: events, guests: guests, recordings: recordings, gallery: openGallery(cfg.DataDir), helping: openHelping(filepath.Join(cfg.DataDir, "helper.json")), cameras: cameras, sessions: map[string]*session{}, remotes: map[*Remote]struct{}{}, condition: newCondition(), stop: make(chan struct{})}
 	h.background.Go(h.cleanLoop)
 	h.background.Go(h.conditionLoop)
 	h.background.Go(h.galleryLoop)
@@ -274,6 +277,10 @@ func (h *Hub) Handler() http.Handler {
 	route("GET /api/events/{id}/snapshot", view, h.handleSnapshot)
 	route("POST /api/invites", manage, h.handleInvite)
 	route("POST /api/join", join, h.handleJoin)
+	route("GET /api/helper", manage, h.handleHelper)
+	route("PUT /api/helper", manage, h.handleSetHelper)
+	route("DELETE /api/helper", manage, h.handleDropHelper)
+	route("POST /api/person", manage, h.handlePerson)
 	route("GET /api/guests", manage, h.handleGuests)
 	route("DELETE /api/guests/{login}", manage, h.handleRemoveGuest)
 

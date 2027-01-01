@@ -26,6 +26,8 @@ type Phone interface {
 	// Control làm một lệnh: lens, torch, zoom, quality, capture, motion. value ở dạng JSON.
 	Control(action, value string) error
 	Keyframe()
+	// Helped nhận tên máy đang nhận người giúp máy này; rỗng là không có.
+	Helped(name string)
 }
 
 // Screen là màn hình của chính điện thoại này, do dịch vụ Trợ năng của app cài đặt.
@@ -43,6 +45,12 @@ type Gallery interface {
 	Save(file, camera string, at int64) error
 	Failed()
 	Wants(at int64) bool
+}
+
+// Finder là phần nhận người của điện thoại này, cho máy khác hỏi. Score trả điểm có người từ 0 tới 1;
+// không nhận được thì phải trả lỗi, đừng trả 0.
+type Finder interface {
+	Score(jpeg []byte) (float64, error)
 }
 
 // Tile là một ô trên màn nhiều camera, do app vẽ. state là một trong các hub.RemoteState.
@@ -77,6 +85,7 @@ type Host struct {
 	station *hub.Hub
 	screen  *hub.ScreenDriver // app có thể bật trước khi trạm kịp chạy
 	gallery *hub.GalleryDriver
+	finder  func(jpeg []byte) (float64, error)
 }
 
 func Start(o *Options, p Phone) (*Host, error) {
@@ -101,6 +110,7 @@ func Start(o *Options, p Phone) (*Host, error) {
 		OnReady: func(station *hub.Hub, at tram.Address) {
 			cam, err := station.OpenLocalCamera(name, rotation, hub.LocalDriver{
 				Keyframe: p.Keyframe,
+				Helped:   p.Helped,
 				Control: func(action string, value any) error {
 					v, _ := json.Marshal(value)
 					return p.Control(action, string(v))
@@ -115,6 +125,7 @@ func Start(o *Options, p Phone) (*Host, error) {
 			h.cam, h.station = cam, station
 			station.SetScreen(h.screen)
 			station.SetGallery(h.gallery)
+			station.SetPersonFinder(h.finder)
 			h.mu.Unlock()
 			p.Ready("http://"+at.IP.String(), at.Owner, at.HTTPS)
 		},
@@ -236,6 +247,67 @@ func (h *Host) setGallery(d *hub.GalleryDriver) {
 	if h.station != nil {
 		h.station.SetGallery(d)
 	}
+}
+
+// OpenFinder cho các máy khác của chủ hỏi trong ảnh có người không, tới khi CloseFinder.
+func (h *Host) OpenFinder(f Finder) { h.setFinder(f.Score) }
+
+func (h *Host) CloseFinder() { h.setFinder(nil) }
+
+func (h *Host) setFinder(f func(jpeg []byte) (float64, error)) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.finder = f
+	if h.station != nil {
+		h.station.SetPersonFinder(f)
+	}
+}
+
+var errNotReady = errors.New("trạm chưa vào mạng")
+
+func (h *Host) ready() (*hub.Hub, error) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.station == nil {
+		return nil, errNotReady
+	}
+	return h.station, nil
+}
+
+// Help nhận người giúp app Host ở địa chỉ url, hoặc thôi giúp. Chờ mạng, đừng gọi từ luồng giao diện.
+func (h *Host) Help(url string, on bool) error {
+	s, err := h.ready()
+	if err != nil {
+		return err
+	}
+	return s.Help(url, on)
+}
+
+// Helping hỏi app Host ở địa chỉ url xem máy này có đang giúp nó không.
+func (h *Host) Helping(url string) (bool, error) {
+	s, err := h.ready()
+	if err != nil {
+		return false, err
+	}
+	return s.Helping(url)
+}
+
+// AskHelper hỏi máy đang giúp xem trong ảnh có người không. Lỗi thì máy này phải tự nhận.
+func (h *Host) AskHelper(jpeg []byte) (float64, error) {
+	s, err := h.ready()
+	if err != nil {
+		return 0, err
+	}
+	return s.AskHelper(jpeg)
+}
+
+// DropHelper thôi nhờ máy khác nhận người.
+func (h *Host) DropHelper() error {
+	s, err := h.ready()
+	if err != nil {
+		return err
+	}
+	return s.DropHelper()
 }
 
 // Remote là một camera ở máy khác đang hiện trên máy này.

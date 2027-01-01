@@ -31,6 +31,8 @@ class SetupActivity : ComponentActivity() {
     private lateinit var ui: SetupBinding
     private lateinit var settings: Settings
     private var drawnCode = ""
+    private val helpRows = HashMap<String, CameraRowBinding>()
+    private var asked = false // đã hỏi các máy từ lúc mở màn này
 
     private val camera = StartCamera(this)
     private val askNotice = registerForActivityResult(RequestPermission()) { drawScreen() }
@@ -54,6 +56,10 @@ class SetupActivity : ComponentActivity() {
             AlertDialog.Builder(this).setMessage("Dừng quay? Máy sẽ không ghi hình và không xem được từ xa cho tới khi bật lại tại đây.")
                 .setPositiveButton("Dừng quay") { _, _ -> HostService.running?.shutdown(null) }.setNegativeButton("Quay tiếp", null).show()
         }
+        // Khi dựng lại trang (đổi màn, đổi cỡ chữ), Android trả trạng thái cũ theo mã ô. Các dòng máy dùng chung mã,
+        // nên dòng này sẽ nhận nhầm chữ và công tắc của dòng khác, tức là tự bật hay tắt việc giúp.
+        ui.cameras.isSaveFromParentEnabled = false
+        ui.people.isSaveEnabled = false // công tắc này còn hiện việc máy khác đang giúp, không phải lựa chọn của chủ
         ui.cameraAdd.setOnClickListener { addCamera() }
         ui.cameraAddress.setOnEditorActionListener { _, _, key ->
             if (key == null || key.action == KeyEvent.ACTION_DOWN) addCamera() // bàn phím rời báo cả lúc nhấn lẫn lúc nhả
@@ -75,12 +81,9 @@ class SetupActivity : ComponentActivity() {
             val words = ScheduleWords("Giờ chép vào thư viện ảnh", "chép", "Ngoài giờ, máy vẫn quay, vẫn ghi hình và vẫn báo chuyển động.")
             askSchedule(this, words, Schedule.parse(settings.galleryHours)) { settings.galleryHours = it?.save(); drawGallery() }
         }
-        ui.people.isChecked = settings.onlyPeople
-        ui.people.setOnCheckedChangeListener { _, on ->
-            settings.onlyPeople = on
-            HostService.running?.peopleChanged()
-        }
-        People.state.observe(this, ::drawPeople)
+        ui.peopleDrop.setOnClickListener { dropHelper() }
+        People.state.observe(this) { drawPeople() }
+        HostService.helper.observe(this) { drawPeople() }
         ui.noBattery.isChecked = settings.noBattery
         ui.noBattery.setOnCheckedChangeListener { _, on ->
             settings.noBattery = on
@@ -94,8 +97,9 @@ class SetupActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         HostService.running?.peeking(true)
-        draw(HostService.status.value!!)
+        asked = false
         drawCameras()
+        draw(HostService.status.value!!)
         countCopied()
     }
 
@@ -129,21 +133,91 @@ class SetupActivity : ComponentActivity() {
         settings.cameras = list
         ui.cameraAddress.text.clear()
         drawCameras()
+        askHelping()
     }
 
     private fun drawCameras() {
         ui.cameras.removeAllViews()
+        helpRows.clear()
         for (c in settings.cameras) {
             val row = CameraRowBinding.inflate(layoutInflater, ui.cameras, true)
             row.name.text = c.name
             row.address.text = c.url
             row.address.isVisible = c.name !in c.url // chưa biết tên thì hai dòng giống nhau
+            helpRows[c.url] = row
+            drawHelp(c.url, row, null, "Đang hỏi máy này.")
             row.remove.contentDescription = "Bỏ ${c.name}"
             row.remove.setOnClickListener {
-                AlertDialog.Builder(this).setMessage("Bỏ ${c.name} khỏi màn này? Máy đó vẫn quay và ghi hình như cũ.")
-                    .setPositiveButton("Bỏ") { _, _ -> settings.cameras = settings.cameras.filter { it.url != c.url }; drawCameras() }
+                AlertDialog.Builder(this).setMessage("Bỏ ${c.name} khỏi màn này? Máy đó vẫn quay và ghi hình như cũ." + if (c.url in settings.helping) " Máy này cũng thôi nhận người giúp nó." else "")
+                    .setPositiveButton("Bỏ") { _, _ -> remove(c) }
                     .setNegativeButton("Giữ lại", null).show()
             }
+        }
+    }
+
+    private fun remove(c: WallCamera) {
+        settings.cameras = settings.cameras.filter { it.url != c.url }
+        if (c.url in settings.helping) {
+            helps(c.url, false)
+            HostService.running?.station?.let { thread { runCatching { it.help(c.url, false) } } } // không gọi được thì máy đó tự nhận
+        }
+        drawCameras()
+        askHelping()
+    }
+
+    // ---- nhận người giúp máy khác ----
+
+    /** Hỏi lại từng máy, vì chủ có thể đã bỏ ngay ở máy đó. */
+    private fun askHelping() {
+        val station = HostService.running?.station ?: return
+        for ((url, row) in helpRows) thread {
+            val on = runCatching { station.helping(url) }.getOrNull()
+            runOnUiThread {
+                if (on != null) helps(url, on)
+                if (helpRows[url] === row) drawHelp(url, row, on)
+            }
+        }
+    }
+
+    private fun setHelp(url: String, row: CameraRowBinding, on: Boolean) {
+        val station = HostService.running?.station ?: return drawHelp(url, row, null)
+        drawHelp(url, row, null, if (on) "Đang bật." else "Đang tắt.", on)
+        thread {
+            val done = runCatching { station.help(url, on) }.isSuccess
+            runOnUiThread {
+                if (done) helps(url, on)
+                if (helpRows[url] === row) drawHelp(url, row, if (done) on else !on, if (done) null else "Chưa đổi được vì không gọi được máy này. Thử lại sau.")
+            }
+        }
+    }
+
+    private fun helps(url: String, on: Boolean) {
+        val now = if (on) settings.helping + url else settings.helping - url
+        if (now == settings.helping) return
+        settings.helping = now
+        HostService.running?.peopleChanged()
+        drawPeople()
+    }
+
+    /** [on] null là chưa biết hoặc không gọi được, khi đó không cho gạt. */
+    private fun drawHelp(url: String, row: CameraRowBinding, on: Boolean?, text: String? = null, shown: Boolean = on ?: (url in settings.helping)) {
+        row.help.setOnCheckedChangeListener(null)
+        row.help.isChecked = shown
+        row.help.isEnabled = on != null
+        row.help.setOnCheckedChangeListener { _, want -> setHelp(url, row, want) }
+        row.helpLine.text = text ?: when (on) {
+            true -> "Khi có chuyển động, máy đó gửi ảnh nhỏ sang đây và chỉ báo nếu thấy người. Ảnh không được lưu lại."
+            false -> "Dành cho máy yếu. Bật lên thì máy đó cũng chỉ báo khi thấy người."
+            null -> "Không gọi được máy này. Máy phải đang chạy Camera Host bản 0.13 trở lên và cho máy này xem."
+        }
+    }
+
+    private fun dropHelper() {
+        val station = HostService.running?.station ?: return
+        ui.peopleDrop.isEnabled = false
+        thread {
+            runCatching { station.dropHelper() }
+            runOnUiThread { ui.peopleDrop.isEnabled = true }
         }
     }
 
@@ -185,16 +259,34 @@ class SetupActivity : ComponentActivity() {
         ui.screenApp.isVisible = locked
     }
 
-    private fun drawPeople(state: People.State) {
-        // Lúc nào cũng có đúng một dòng: dòng này hiện rồi mất thì công tắc chạy khỏi tay người đang bấm.
-        ui.peopleState.text = when (state) {
-            People.State.OFF -> "Đang báo mọi chuyển động."
-            People.State.OPENING -> "Đang mở phần nhận người."
-            People.State.NPU -> "Đang nhận người bằng NPU của máy này."
-            People.State.CPU -> "Đang nhận người bằng CPU, máy này không có NPU phù hợp."
-            People.State.FAILED -> "Không mở được phần nhận người, đang báo mọi chuyển động."
+    private fun drawPeople() {
+        val state = People.state.value!!
+        val helper = HostService.helper.value!!
+        ui.people.setOnCheckedChangeListener(null)
+        ui.people.isEnabled = helper.isEmpty()
+        ui.people.isChecked = settings.onlyPeople || helper.isNotEmpty()
+        ui.people.setOnCheckedChangeListener { _, on ->
+            settings.onlyPeople = on
+            HostService.running?.peopleChanged()
+            drawPeople()
+        }
+        ui.peopleDrop.isVisible = helper.isNotEmpty()
+        // Lúc nào cũng có đúng một đoạn: đoạn này hiện rồi mất thì công tắc chạy khỏi tay người đang bấm.
+        ui.peopleState.text = when {
+            helper.isNotEmpty() -> "Máy tên $helper trong Tailscale đang nhận người giúp máy này. Không gọi được nó thì máy này tự nhận."
+            settings.helping.isEmpty() -> describe(state)
+            !settings.onlyPeople -> "Đang báo mọi chuyển động của máy này. Đang nhận người giúp ${settings.helping.size} máy khác."
+            else -> "${describe(state)} Đang nhận người giúp ${settings.helping.size} máy khác."
         }
         ui.peopleState.setTextColor(getColor(if (state == People.State.FAILED) ai.bizino.camera.common.R.color.bad else ai.bizino.camera.common.R.color.soft))
+    }
+
+    private fun describe(state: People.State) = when (state) {
+        People.State.OFF -> "Đang báo mọi chuyển động."
+        People.State.OPENING -> "Đang mở phần nhận người."
+        People.State.NPU -> "Đang nhận người bằng NPU của máy này."
+        People.State.CPU -> "Đang nhận người bằng CPU, máy này không có NPU phù hợp."
+        People.State.FAILED -> "Không mở được phần nhận người, đang báo mọi chuyển động."
     }
 
     // ---- tự chép vào thư viện ảnh ----
@@ -279,5 +371,9 @@ class SetupActivity : ComponentActivity() {
         drawScreen()
         drawGallery()
         if (ready) HostService.running?.peeking(true)
+        if (ready && !asked) {
+            asked = true
+            askHelping()
+        }
     }
 }

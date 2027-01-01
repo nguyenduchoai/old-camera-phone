@@ -1,6 +1,7 @@
 package ai.bizino.camera.host
 
 import ai.bizino.camera.common.canSaveClips
+import ai.bizino.camera.mobile.Finder
 import ai.bizino.camera.mobile.Host
 import ai.bizino.camera.mobile.Mobile
 import ai.bizino.camera.mobile.Phone
@@ -56,6 +57,9 @@ class HostService : LifecycleService(), Phone, Lens.Output {
     companion object {
         val status = MutableLiveData(Status())
         val peek = MutableLiveData<Bitmap?>()
+
+        /** Tên trong Tailscale của máy đang nhận người giúp máy này; rỗng là không có. */
+        val helper = MutableLiveData("")
         var running: HostService? = null
             private set
         private const val CHANNEL = "host"
@@ -78,6 +82,10 @@ class HostService : LifecycleService(), Phone, Lens.Output {
     private val worker = Executors.newSingleThreadExecutor()
     private lateinit var settings: Settings
     private lateinit var lens: Lens
+    private lateinit var people: People
+    private val advice = Advice()
+    @Volatile private var helped = false
+    private val finder = Finder { (people.scoreFor(it) ?: throw Refused("không nhận được hình")).toDouble() }
     @Volatile private var host: Host? = null
     private var wake: PowerManager.WakeLock? = null
     private var wifi: WifiManager.WifiLock? = null
@@ -105,11 +113,12 @@ class HostService : LifecycleService(), Phone, Lens.Output {
     override fun onCreate() {
         super.onCreate()
         settings = Settings(this)
-        lens = Lens(this, this, this)
-        lens.onlyPeople(settings.onlyPeople)
+        people = People(this)
+        lens = Lens(this, this, ::person, this)
         wanted = Plan(capture = true, quality = settings.quality, torch = false)
         health = HealthWatch(this, { settings.noBattery }, ::measured)
         running = this
+        peopleChanged()
         getSystemService(NotificationManager::class.java)
             .createNotificationChannel(NotificationChannel(CHANNEL, "Đang làm camera", NotificationManager.IMPORTANCE_LOW))
         ScreenService.changed.observe(this) { openScreen() }
@@ -148,6 +157,7 @@ class HostService : LifecycleService(), Phone, Lens.Output {
             try {
                 host = Mobile.start(o, this)
                 main.post(::openScreen)
+                main.post(::peopleChanged)
             } catch (e: Exception) {
                 main.post { shutdown(e.message) }
             }
@@ -175,6 +185,13 @@ class HostService : LifecycleService(), Phone, Lens.Output {
     override fun stopped(reason: String) = onMain { if (!stopping) shutdown(reason.ifEmpty { null }) }
 
     override fun keyframe() = lens.requestKeyframe()
+
+    override fun helped(name: String) = onMain {
+        if (stopping) return@onMain
+        helped = name.isNotEmpty()
+        helper.value = name
+        peopleChanged()
+    }
 
     override fun control(action: String, value: String) {
         val v = JSONArray("[$value]").get(0)
@@ -236,6 +253,7 @@ class HostService : LifecycleService(), Phone, Lens.Output {
         if (heat != before) {
             Log.i("HostService", "mức nóng $before -> $heat, pin ${h.celsius} độ, bo mạch ${h.board} độ")
             if (before == Heat.OK) wanted = wanted.copy(torch = lens.torch == true)
+            peopleChanged()
             follow()
         }
     }
@@ -333,8 +351,23 @@ class HostService : LifecycleService(), Phone, Lens.Output {
         if (status.value!!.health != null) health.again()
     }
 
-    /** Chủ vừa gạt công tắc chỉ báo khi thấy người. */
-    fun peopleChanged() = lens.onlyPeople(settings.onlyPeople)
+    /** Gọi khi có gì đổi trong việc nhận người: công tắc của chủ, máy giúp, máy được giúp, mức nóng. */
+    fun peopleChanged() {
+        if (stopping) return
+        val d = duties(settings.onlyPeople, helped, settings.helping.isNotEmpty(), heat)
+        lens.onlyPeople(d.onlyPeople)
+        if (d.model) people.open() else people.close()
+        worker.execute { host?.run { if (d.answers) openFinder(finder) else closeFinder() } }
+    }
+
+    /** Điểm có người trong hình, từ luồng canh chuyển động của [lens]. */
+    private fun person(picture: Bitmap): Float? {
+        val h = host?.takeIf { helped }
+        val ask = h?.let {
+            { runCatching { it.askHelper(jpeg(picture)).toFloat() }.onFailure { e -> Log.i("HostService", "máy giúp không trả lời: ${e.message}") }.getOrNull() }
+        }
+        return advice.score(SystemClock.elapsedRealtime(), ask) { people.score(picture) }
+    }
 
     fun peeking(on: Boolean) {
         lens.peeking = on
@@ -345,6 +378,7 @@ class HostService : LifecycleService(), Phone, Lens.Output {
         if (stopping) return
         stopping = true
         lens.shutdown()
+        people.close()
         health.stop()
         getSystemService(ConnectivityManager::class.java).runCatching { unregisterNetworkCallback(network) }
         update { it.copy(stage = Status.Stage.STARTING, capturing = false, health = null) }
@@ -363,6 +397,7 @@ class HostService : LifecycleService(), Phone, Lens.Output {
         if (wifi?.isHeld == true) wifi?.release()
         running = null
         peek.value = null
+        helper.value = ""
         if (!stopping) shutdown(null)
         worker.shutdown()
         super.onDestroy()

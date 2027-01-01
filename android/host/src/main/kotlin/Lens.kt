@@ -37,9 +37,9 @@ class Refused(message: String) : Exception(message)
 
 /**
  * Mở và chỉnh máy ảnh. Mọi hàm chạy trên luồng chính; riêng hình và ảnh ra ở luồng nền.
- * Không biết gì về mạng.
+ * Không biết gì về mạng. [person] trả điểm có người trong hình, null khi không nhận được.
  */
-class Lens(private val context: Context, private val owner: LifecycleOwner, private val out: Output) {
+class Lens(private val context: Context, private val owner: LifecycleOwner, private val person: (Bitmap) -> Float?, private val out: Output) {
     interface Output {
         fun frame(data: ByteArray, micros: Long)
         fun motion(jpeg: ByteArray)
@@ -81,7 +81,6 @@ class Lens(private val context: Context, private val owner: LifecycleOwner, priv
 
     private val detector = MotionDetector()
     private val gate = PersonGate()
-    private val people = People(context)
     @Volatile private var area = WatchArea()
     private var applied: View? = null
     @Volatile private var forget = false
@@ -115,7 +114,6 @@ class Lens(private val context: Context, private val owner: LifecycleOwner, priv
     /** Chỉ ghi sự kiện khi thấy người, hay ghi mọi chuyển động. */
     fun onlyPeople(on: Boolean) {
         gate.on = on
-        if (on) people.open() else people.close()
     }
 
     fun requestKeyframe() {
@@ -267,7 +265,7 @@ class Lens(private val context: Context, private val owner: LifecycleOwner, priv
         configure(View(area, front, zoom, image.width, image.height))
         val moved = detector.check(shrink(image), now)
         if (moved) Log.i("Lens", "có chuyển động")
-        if (gate.look(moved, now) { people.score(forPeople(image)).also { Log.d("Lens", "điểm có người $it") } }) {
+        if (gate.look(moved, now) { person(forPeople(image)).also { Log.d("Lens", "điểm có người $it") } }) {
             Log.i("Lens", "ghi sự kiện")
             val jpeg = ByteArrayOutputStream()
             upright(image, 1280).compress(Bitmap.CompressFormat.JPEG, 80, jpeg)
@@ -324,7 +322,6 @@ class Lens(private val context: Context, private val owner: LifecycleOwner, priv
         capturing = false
         close()
         looker.shutdown()
-        people.close()
         codecHandler.postDelayed({ codecThread.quitSafely() }, 1000) // chờ máy ảnh trả lại bộ nén
     }
 }

@@ -66,6 +66,11 @@ class Settings(private val context: Context) {
         get() = readCameras(p.getString("cameras", null))
         set(v) = p.edit().putString("cameras", saveCameras(v)).apply()
 
+    /** Địa chỉ những máy mà máy này đang nhận người giúp. */
+    var helping: Set<String>
+        get() = p.getStringSet("helping", null).orEmpty().toSet()
+        set(v) = p.edit().putStringSet("helping", v).apply()
+
     var evenWall: Boolean
         get() = p.getBoolean("even_wall", false)
         set(v) = p.edit().putBoolean("even_wall", v).apply()

@@ -15,7 +15,7 @@ No camera vendor's cloud is involved. The devices talk to each other over [Tails
 - Live view, with remote control of lens, torch, zoom and quality.
 - Continuous recording and playback. Old footage is deleted after 7 days or at a storage limit; both can be changed.
 - Motion alerts with a picture, plus watch areas, sensitivity and alert hours.
-- Optional person-only alerts, processed on the camera phone.
+- Optional person-only alerts, processed on the camera phone or on a faster phone of yours. In the second case small frames go straight to that phone over Tailscale and are not stored.
 - Optional copying of motion clips to the photo gallery, so Google Photos can back them up.
 - Alerts when a camera goes offline. An overheating phone lowers its quality, then stops.
 - Several cameras on one screen, and one-time invite codes for family.
@@ -64,8 +64,9 @@ The APKs are written to `android/host/build/outputs/apk/release/` and `android/r
 ## Known limits
 
 - Used for real on one phone so far, a Galaxy Z Fold 4. Everything else was tested on emulators.
-- After the camera phone restarts, you have to open the app once.
+- After the camera phone restarts, you have to open the app and press **Bắt đầu quay** (start recording).
 - Person detection has not been tested at night and can miss people who are far away or partly hidden.
+- Asking another phone to detect people was measured on a Galaxy Z Fold 4 with a computer sending 16 frames per second for 5 minutes. It has not been tried with several real phones. If the helper cannot be reached, the camera phone does it itself.
 - The NPU is used only on Snapdragon 8 Gen 1 and 8+ Gen 1. Other phones use the CPU.
 
 ## License
